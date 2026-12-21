@@ -31,7 +31,7 @@ Add `enviro` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  enviro: ^0.0.1
+  enviro: ^1.1.0
 
 dev_dependencies:
   build_runner: ^2.4.0
@@ -150,6 +150,25 @@ await Enviro.setEnvironment(EnviroEnvironment.DEFAULT);
 final currentEnv = Enviro.currentEnvironment;
 print('Current environment: $currentEnv');
 ```
+
+### Build Flavors
+
+Pick the `.env` file from the native build flavor (Android `productFlavors`, iOS schemes):
+
+```dart
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // --flavor staging -> .env-staging. Without --flavor, uses the fallback.
+  await Enviro.initializeFromFlavor(
+    fallback: EnviroEnvironment.DEVELOPMENT,
+    flavorMapping: {'prod': EnviroEnvironment.PRODUCTION}, // optional
+  );
+  runApp(MyApp());
+}
+```
+
+Resolution order: `--flavor`, then `--dart-define=ENVIRO_ENVIRONMENT=<name>`, then `fallback`.
+Names match case-insensitively. An unknown flavor throws so a misconfigured build fails fast.
 
 ### Fallback Mechanism
 
